@@ -766,17 +766,18 @@ function layoutLevel(){
   const slotR = Math.min(W,H)*(rows>1?0.05:0.056);
   const rowH = slotR*2.5;
   const slotTop = shelfY-Math.max(11,H*0.02)-6-(rows-1)*rowH;
+  const sidePad = 20, sideClear = 78; // sideClear reserves room for the #side button column so slots never sit under it
   for(let r=0;r<rows;r++){
     const cnt = (r<rows-1)? perRow : n-perRow*(rows-1);
-    const gap=(W-40)/cnt;
+    const gap=(W-sidePad-sideClear)/cnt;
     for(let c=0;c<cnt;c++){
       const idx=r*perRow+c;
       if(idx>=n) continue;
-      pieceLayout[idx]={ shape:S.pieces[idx].shape, slotX:20+gap*(c+0.5), slotY:slotTop+r*rowH, r:slotR };
+      pieceLayout[idx]={ shape:S.pieces[idx].shape, slotX:sidePad+gap*(c+0.5), slotY:slotTop+r*rowH, r:slotR };
     }
   }
   const cols=Math.ceil(Math.sqrt(n)), rowsR=Math.ceil(n/cols);
-  const rugX0=30, rugX1=W-30, rugY0=rugTop, rugY1=rugBottom-20;
+  const rugX0=30, rugX1=W-sideClear, rugY0=rugTop, rugY1=rugBottom-20;
   const cellW=(rugX1-rugX0)/cols, cellH=(rugY1-rugY0)/rowsR;
   for(let i=0;i<n;i++){
     const p=pieceLayout[i]; if(!p) continue;
