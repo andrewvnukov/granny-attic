@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Бабушкин Чердак</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<script>
+  window.__inIframe = true;
+  try{ window.__inIframe = window.top !== window.self; }catch(e){ window.__inIframe = true; }
+  if(!window.__inIframe){ window.__noSDK = true; }
+  else {
+    var __sdkS = document.createElement('script');
+    __sdkS.src = 'https://yandex.ru/games/sdk/v2';
+    __sdkS.onerror = function(){ window.__noSDK = true; if(window.__onSdkScriptDone) window.__onSdkScriptDone(); };
+    __sdkS.onload  = function(){ if(window.__onSdkScriptDone) window.__onSdkScriptDone(); };
+    document.head.appendChild(__sdkS);
+  }
+</script>
+<script src="sfx.js"></script>
+<style>
+  :root{
+    /* ── Токены под тему «золотой чердак на закате» ── */
+    --ink:#4A3728; --ink-soft:#9C8570; --line:#5A4230;
+    --paper:#FFF6E4;
+    --accent:#E0A45C; --accent-deep:#C9863E;
+    --gold:#E8B84B; --mint:#8FBE8A; --lav:#B49AD1;
+    --bg:#E8C687;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Nunito',system-ui,sans-serif;color:var(--ink);position:fixed;inset:0;background:var(--bg)}
+  #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+  #hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;
+       padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+       max-width:560px;margin:0 auto}
+  .top{display:flex;gap:8px;align-items:flex-start}
+  .chip{background:var(--paper);border:2.5px solid var(--line);border-radius:16px;padding:6px 12px 6px 8px;
+        display:flex;gap:8px;align-items:center;box-shadow:0 3px 0 rgba(74,55,40,.32)}
+  .chip .ic{width:26px;height:26px;flex:none}
+  .chip .tx{display:flex;flex-direction:column;gap:1px}
+  .chip .v{font-weight:900;font-size:17px;line-height:1}
+  .chip .l{font-size:10px;font-weight:800;color:var(--ink-soft);letter-spacing:.3px}
+  .spacer{flex:1}
+  #side{position:absolute;right:max(12px,calc(50% - 268px));top:118px;display:flex;flex-direction:column;gap:12px;pointer-events:auto}
+  .rbtn{width:52px;height:52px;border-radius:50%;background:var(--paper);border:2.5px solid var(--line);
+        box-shadow:0 3px 0 rgba(74,55,40,.32);display:flex;align-items:center;justify-content:center;
+        cursor:pointer;transition:transform .08s,box-shadow .08s;padding:0;position:relative}
+  .rbtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,55,40,.32)}
+  .rbtn svg{width:27px;height:27px;display:block}
+  .rbtn .langTxt{font-weight:900;font-size:13px;color:var(--ink);letter-spacing:.2px}
+  .rbtn .dot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#E8637E;border:2px solid var(--paper)}
+  .bottom{display:flex;gap:10px;pointer-events:auto}
+  .abtn{flex:1;background:var(--paper);border:2.5px solid var(--line);border-radius:16px;padding:9px 4px;
+        font-weight:900;font-size:13.5px;cursor:pointer;box-shadow:0 3px 0 rgba(74,55,40,.32);
+        transition:transform .08s,box-shadow .08s;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .abtn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,55,40,.32)}
+  .abtn svg{width:20px;height:20px}
+  .abtn .bt{font-size:13px;line-height:1.05}
+  .abtn .bs{font-size:10.5px;font-weight:800;opacity:.85;display:flex;align-items:center;gap:3px}
+  .abtn .bs svg{width:10px;height:10px}
+  .abtn.lav{background:var(--lav);border-color:#8570A8;color:#fff}
+  /* ── модалка (магазин/коллекция) ── */
+  #modal{position:absolute;inset:0;background:rgba(30,20,10,.55);display:flex;align-items:flex-end;
+         justify-content:center;pointer-events:auto;z-index:5;transition:opacity .2s}
+  #modal.hidden{opacity:0;pointer-events:none}
+  .sheet{position:relative;background:linear-gradient(180deg,#FFFCF6,#F3E6CE);width:100%;max-width:560px;
+         border:3px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;
+         padding:16px 14px calc(16px + env(safe-area-inset-bottom));max-height:85%;
+         display:flex;flex-direction:column;box-shadow:0 -6px 24px rgba(30,20,10,.35)}
+  #mScroll{overflow-y:auto;overflow-x:hidden}
+  #mTitle{font-weight:900;font-size:20px;text-align:center;margin:2px 44px 12px;color:var(--ink)}
+  #mClose{position:absolute;top:10px;right:12px;width:38px;height:38px;border-radius:50%;z-index:2;
+          background:var(--paper);border:2.5px solid var(--line);font-size:21px;font-weight:900;
+          color:var(--ink);cursor:pointer;box-shadow:0 3px 0 rgba(74,55,40,.32)}
+  #mClose:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(74,55,40,.32)}
+  .row{display:flex;align-items:center;gap:10px;background:#FFF8EA;border:2.5px solid var(--line);
+       border-radius:16px;padding:9px 10px;margin-bottom:9px;box-shadow:0 2px 0 rgba(74,55,40,.2)}
+  .row .thumb{width:52px;height:44px;flex:none;background:#EDE1CE;border:2px solid var(--line);border-radius:11px}
+  .row .info{flex:1;min-width:0}
+  .row .nm{font-weight:900;font-size:15px;line-height:1.1}
+  .row .ds{font-size:11.5px;font-weight:800;color:var(--ink-soft);margin-top:1px}
+  .buy{border:2.5px solid var(--accent-deep);background:var(--accent);color:#fff;font-weight:900;
+       font-size:13px;padding:8px 12px;border-radius:12px;cursor:pointer;white-space:nowrap;
+       box-shadow:0 2px 0 rgba(74,55,40,.28);flex:none}
+  .buy:active{transform:translateY(1px)}
+  .buy.can-not{background:#D6CBB8;border-color:#B3A78F;color:#786E5A}
+  .buy.owned{background:var(--mint);border-color:#4F8A4A}
+  .coll{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .card{background:#FFF8EA;border:2.5px solid var(--line);border-radius:14px;padding:8px 4px 6px;
+        text-align:center;box-shadow:0 2px 0 rgba(74,55,40,.2)}
+  .card canvas{width:78px;height:56px;display:block;margin:0 auto}
+  .card .cn{font-weight:900;font-size:11.5px;margin-top:3px}
+  .card.locked{opacity:.78}
+  .card .qm{font-weight:900;font-size:30px;color:var(--ink-soft);height:56px;line-height:56px}
+  .card .buy{width:100%;margin-top:5px;padding:6px;font-size:11.5px}
+  #toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);
+         background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:9px 16px;border-radius:99px;
+         opacity:0;transition:.25s;pointer-events:none;z-index:8;text-align:center;max-width:88%}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body oncontextmenu="return false">
+<canvas id="cv"></canvas>
+<div id="hud">
+  <div class="top">
+    <div class="chip">
+      <svg class="ic" viewBox="0 0 26 26"><circle cx="13" cy="13" r="9.5" fill="#E8B84B" stroke="#4A3728" stroke-width="2.2"/><circle cx="10" cy="10" r="2.6" fill="rgba(255,255,255,.55)"/></svg>
+      <span class="tx"><span class="v" id="coinsV">0</span><span class="l" id="coinsL">МОНЕТЫ</span></span>
+    </div>
+    <div class="chip">
+      <svg class="ic" viewBox="0 0 26 26"><path d="M13 3l2.6 5.4 5.9.7-4.4 4 1.2 5.8L13 15.9 7.7 18.9l1.2-5.8-4.4-4 5.9-.7z" fill="#E0A45C" stroke="#4A3728" stroke-width="2"/></svg>
+      <span class="tx"><span class="v" id="lvlV">1</span><span class="l" id="lvlL">УРОВЕНЬ</span></span>
+    </div>
+    <div class="spacer"></div>
+  </div>
+  <div class="spacer"></div>
+  <div class="bottom">
+    <button class="abtn" id="restartBtn">
+      <svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round"/><path d="M20 3v5h-5" fill="none" stroke="#4A3728" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="bt" id="restartT">Заново</span>
+    </button>
+    <button class="abtn lav" id="hintBtn">
+      <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3.5 10.9c.7.5 1 1.1 1 1.9v.7h5v-.7c0-.8.3-1.4 1-1.9A6 6 0 0 0 12 3z" fill="#fff" stroke="#fff" stroke-width="1.4"/><path d="M10 19h4M10.5 21h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="bt" id="hintT">Подсказка</span>
+      <span class="bs" id="hintS"><svg viewBox="0 0 12 12"><path d="M3 2l7 4-7 4z" fill="#fff"/></svg><span id="hintSN">реклама</span></span>
+    </button>
+  </div>
+</div>
+<div id="side">
+  <button class="rbtn" id="shopBtn" aria-label="Улучшения">
+    <svg viewBox="0 0 27 27"><path d="M13.5 4l2.3 4.9 5.2.6-3.9 3.6 1.1 5.2-4.7-2.7-4.7 2.7 1.1-5.2L6 9.5l5.2-.6z" fill="#E0B65C" stroke="#4A3728" stroke-width="2.1" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="rbtn" id="collBtn" aria-label="Альбом реликвий">
+    <svg viewBox="0 0 27 27"><rect x="4.5" y="4.5" width="8" height="8" rx="2" fill="#7C5CD1" stroke="#4A3728" stroke-width="2.1"/><rect x="14.5" y="4.5" width="8" height="8" rx="2" fill="#8FBE8A" stroke="#4A3728" stroke-width="2.1"/><rect x="4.5" y="14.5" width="8" height="8" rx="2" fill="#E8637E" stroke="#4A3728" stroke-width="2.1"/><rect x="14.5" y="14.5" width="8" height="8" rx="2" fill="#E0B65C" stroke="#4A3728" stroke-width="2.1"/></svg>
+  </button>
+  <button class="rbtn" id="giftBtn" aria-label="Подарок">
+    <svg viewBox="0 0 27 27"><rect x="5" y="11" width="17" height="11" rx="1.5" fill="#E8637E" stroke="#4A3728" stroke-width="2"/><rect x="5" y="7.5" width="17" height="4.5" rx="1.5" fill="#F5A8C0" stroke="#4A3728" stroke-width="2"/><path d="M13.5 7.5v14.5" stroke="#4A3728" stroke-width="2"/><path d="M13.5 7.5c-1-3-5.5-3-5.5 0M13.5 7.5c1-3 5.5-3 5.5 0" fill="none" stroke="#4A3728" stroke-width="2" stroke-linecap="round"/></svg>
+    <span class="dot" id="giftDot" style="display:none"></span>
+  </button>
+  <button class="rbtn" id="langBtn" aria-label="Язык"><span class="langTxt" id="langTxt">RU</span></button>
+</div>
+<div id="modal" class="hidden"><div class="sheet"><button id="mClose">×</button><div id="mTitle"></div><div id="mScroll"><div id="mBody"></div></div></div></div>
+<div id="toast"></div>
+<script>
+'use strict';
+// ============================================================
+//  Бабушкин Чердак / Granny's Attic — головоломка «наведи порядок» в уютном
+//  чердаке на закате. Петля: перетащить (drag) разбросанные вещи на подходящие
+//  силуэты-места на полке -> звёзды по числу ошибок -> монеты -> улучшения
+//  (магазин) и альбом реликвий (коллекция, +% к монетам за уровень).
+// ============================================================
+const SAVE_KEY = "granny_attic_v1";
+const LB_NAME  = "best_level";
+let ysdk=null, player=null, lb=null, saveT=0, booted=false;
+
+// ---------- i18n ----------
+function lang(){
+  try{ if(S && (S.lang==="ru"||S.lang==="en")) return S.lang; }catch(e){}
+  try{ if(ysdk&&ysdk.environment&&ysdk.environment.i18n&&ysdk.environment.i18n.lang)
+    return ysdk.environment.i18n.lang==="ru"?"ru":"en"; }catch(e){}
+  return (navigator.language||"ru").slice(0,2)==="ru"?"ru":"en";
+}
+function toggleLang(){
+  S.lang = lang()==="ru" ? "en" : "ru";
+  document.documentElement.setAttribute("lang", S.lang);
+  refreshHud(); persist(true); sfx("tap");
+}
+const STR = {
+  coins:{ru:"МОНЕТЫ",en:"COINS"}, level:{ru:"УРОВЕНЬ",en:"LEVEL"},
+  restart:{ru:"Заново",en:"Restart"}, hint:{ru:"Подсказка",en:"Hint"}, ad:{ru:"реклама",en:"ad"},
+  need:{ru:"Не хватает монет",en:"Not enough coins"},
+  wrongSpot:{ru:"Не то место",en:"Not the right spot"},
+  shopTitle:{ru:"Магазин улучшений",en:"Upgrade Shop"},
+  collTitle:{ru:"Альбом реликвий",en:"Keepsake Album"},
+  buy:{ru:"Купить",en:"Buy"}, owned:{ru:"Куплено",en:"Owned"}, max:{ru:"МАКС",en:"MAX"},
+  upGripN:{ru:"Ловкие пальцы",en:"Nimble Fingers"}, upGripD:{ru:"Легче попасть вещью на нужное место",en:"Easier to drop items on the right spot"},
+  upHintN:{ru:"Зоркий глаз",en:"Sharp Eye"}, upHintD:{ru:"+1 бесплатная подсказка за уровень",en:"+1 free hint per level"},
+  upStalN:{ru:"Твёрдая рука",en:"Steady Hand"}, upStalD:{ru:"+1 ошибка без потери третьей звезды",en:"+1 mistake allowed for 3 stars"},
+  levelDone:{ru:"Уровень прибран!",en:"Attic tidied!"},
+  newHeirloom:{ru:"Новая реликвия:",en:"New keepsake:"},
+  dailyGift:{ru:"Ежедневный подарок: +",en:"Daily gift: +"},
+  adGift:{ru:"Бонус за рекламу: +",en:"Ad bonus: +"},
+  hintTapHint:{ru:"Перетащи вещь на подходящее место на полке",en:"Drag an item to its matching spot on the shelf"},
+};
+const T = k => (STR[k]||{})[lang()] || (STR[k]||{}).ru || k;
+const nm = it => lang()==="ru"? it.ru : it.en;
+
+// ---------- Данные: типы вещей (они же реликвии альбома), апгрейды ----------
+const SHAPES = ['book','cup','thimble','spool','frame','watch','box','jar','doll'];
+const HEIRLOOMS = [
+  {id:'book',    ru:'Книга сказок «Полночь»',        en:'Storybook "Midnight"',        cost:0},
+  {id:'cup',     ru:'Фарфоровая чашка «Ситец»',       en:'Porcelain Cup "Chintz"',       cost:40},
+  {id:'thimble', ru:'Напёрсток «Смородинка»',         en:'Thimble "Currant"',            cost:140},
+  {id:'spool',   ru:'Катушка ниток «Пряжа»',          en:'Thread Spool "Yarn"',          cost:380},
+  {id:'frame',   ru:'Фоторамка «Тётушка»',            en:'Photo Frame "Auntie"',         cost:900},
+  {id:'watch',   ru:'Карманные часы «Тик-Так»',       en:'Pocket Watch "Tick-Tock"',     cost:2200},
+  {id:'box',     ru:'Музыкальная шкатулка «Вальс»',   en:'Music Box "Waltz"',            cost:5200},
+  {id:'jar',     ru:'Стеклянный шар «Зимушка»',       en:'Snow Globe "Little Winter"',   cost:12000},
+  {id:'doll',    ru:'Тряпичная кукла «Ситцевая»',     en:'Rag Doll "Calico"',            cost:28000},
+];
+const HL = id => HEIRLOOMS.find(h=>h.id===id);
+const UPGRADES = [
+  {id:'gripUp',     cap:3, cost:l=>Math.floor(50*Math.pow(1.9,l)),  n:'upGripN', d:'upGripD'},
+  {id:'hintUp',     cap:2, cost:l=>Math.floor(70*Math.pow(2.0,l)),  n:'upHintN', d:'upHintD'},
+  {id:'stalwartUp', cap:3, cost:l=>Math.floor(60*Math.pow(1.85,l)), n:'upStalN', d:'upStalD'},
+];
+
+// ---------- Состояние ----------
+function fresh(){ return {
+  v:1, level:1, coins:0, bestLevel:1,
+  gripUp:0, hintUp:0, stalwartUp:0,
+  heirlooms:['book'],
+  pieces:null, // [{shape, placed}]
+  moves:0, mistakes:0, hintsUsedFree:0, solved:false,
+  lastDaily:"", lang:null, hintShown:false,
+  time:Date.now()
+};}
+let S = fresh();
+let clockOffset=0; const now=()=>Date.now()+clockOffset;
+
+// ---------- Экономика ----------
+const countForLevel = L => Math.min(SHAPES.length, 3+Math.floor((L-1)/2));
+const freeHints = () => S.hintUp;
+const heirloomMult = () => 1 + 0.03*S.heirlooms.length;
+const upCost = () => UPGRADES[0].cost(S.gripUp); // для базового тест-хука
+
+function pickShapes(n){
+  const pool=SHAPES.slice();
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp; }
+  return pool.slice(0,n);
+}
+function computeStars(){
+  const tol=S.stalwartUp;
+  if(S.mistakes<=tol) return 3;
+  if(S.mistakes<=tol+2) return 2;
+  return 1;
+}
+
+// ---------- Сейвы ----------
+function persist(force){
+  const t=Date.now();
+  if(!force && t-saveT<10000) return;
+  saveT=t;
+  const raw=JSON.stringify(S);
+  try{ localStorage.setItem(SAVE_KEY,raw); }catch(e){}
+  if(player){ try{ player.setData({save:raw}); }catch(e){} }
+}
+function restore(raw){
+  if(!raw) return;
+  try{ const d=(typeof raw==="string")?JSON.parse(raw):(raw.save?JSON.parse(raw.save):raw);
+       if(d&&typeof d==="object") S=Object.assign(fresh(),d); }catch(e){}
+  if(!Array.isArray(S.heirlooms)||!S.heirlooms.length) S.heirlooms=['book'];
+}
+
+// ---------- Реклама ----------
+let lastAd=0;
+function maybeInterstitial(){
+  if(!ysdk) return;
+  if(Date.now()-lastAd < 180000) return;
+  lastAd=Date.now();
+  try{ ysdk.adv.showFullscreenAdv({}); }catch(e){}
+}
+function showRewarded(onReward){
+  if(!ysdk){ onReward(); return; }
+  try{ ysdk.adv.showRewardedVideo({callbacks:{ onRewarded:onReward, onError:onReward, onClose:()=>{} }}); }
+  catch(e){ onReward(); }
+}
+
+// ---------- Лидерборд ----------
+function submitScore(v){ try{ if(lb&&LB_NAME) lb.setLeaderboardScore(LB_NAME, Math.floor(v)); }catch(e){} }
+
+// ---------- HUD ----------
+const $ = id => document.getElementById(id);
+const fmt = n => n>=1e6 ? (n/1e6).toFixed(1)+"M" : n>=1e3 ? (n/1e3).toFixed(1)+"K" : Math.floor(n).toString();
+let dailyAvailable=false;
+function todayKey(){ return new Date(now()).toISOString().slice(0,10); }
+function checkDaily(){ dailyAvailable = S.lastDaily !== todayKey(); $("giftDot").style.display = dailyAvailable?'block':'none'; }
+function refreshHud(){
+  $("coinsV").textContent=fmt(S.coins); $("coinsL").textContent=T('coins');
+  $("lvlV").textContent=S.level; $("lvlL").textContent=T('level');
+  $("restartT").textContent=T('restart');
+  $("hintT").textContent=T('hint');
+  $("langTxt").textContent = lang()==="ru" ? "RU" : "EN";
+  const fh=freeHints();
+  $("hintSN").textContent = S.hintsUsedFree<fh ? (fh-S.hintsUsedFree) : T('ad');
+  checkDaily();
+}
+let toastT;
+function toast(msg){ const el=$("toast"); el.textContent=msg; el.classList.add("on");
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove("on"),1600); }
+
+// ---------- Модалка (магазин / альбом реликвий) ----------
+let modalKind=null;
+function openModal(kind){
+  modalKind=kind;
+  $("modal").classList.remove("hidden");
+  $("mTitle").textContent = kind==='shop'? T('shopTitle') : T('collTitle');
+  renderModal();
+}
+function closeModal(){ $("modal").classList.add("hidden"); modalKind=null; }
+function renderModal(){
+  const body=$("mBody"); body.innerHTML='';
+  if(modalKind==='shop'){
+    UPGRADES.forEach(u=>{
+      const lvl=S[u.id], maxed=lvl>=u.cap, cost=u.cost(lvl);
+      const row=document.createElement('div'); row.className='row';
+      const thumb=document.createElement('canvas'); thumb.width=104; thumb.height=88; thumb.className='thumb';
+      const tg=thumb.getContext('2d'); tg.scale(2,2); drawUpgradeIcon(tg,u.id,26,22);
+      row.appendChild(thumb);
+      const info=document.createElement('div'); info.className='info';
+      info.innerHTML='<div class="nm">'+T(u.n)+' (Ур.'+lvl+'/'+u.cap+')</div><div class="ds">'+T(u.d)+'</div>';
+      row.appendChild(info);
+      const btn=document.createElement('button'); btn.className='buy'+(maxed?' owned':(S.coins<cost?' can-not':''));
+      btn.textContent = maxed? T('max') : fmt(cost);
+      if(!maxed) btn.onclick=()=>buyUpgrade(u.id);
+      row.appendChild(btn);
+      body.appendChild(row);
+    });
+  } else {
+    const grid=document.createElement('div'); grid.className='coll';
+    HEIRLOOMS.forEach(it=>{
+      const owned=S.heirlooms.includes(it.id);
+      const card=document.createElement('div'); card.className='card'+(owned?'':' locked');
+      if(owned){
+        const cv2=document.createElement('canvas'); cv2.width=156; cv2.height=112;
+        const g2=cv2.getContext('2d'); g2.scale(2,2); drawPiece(g2,it.id,39,32,1,'solid');
+        card.appendChild(cv2);
+      } else {
+        const qm=document.createElement('div'); qm.className='qm'; qm.textContent='?'; card.appendChild(qm);
+      }
+      const nmEl=document.createElement('div'); nmEl.className='cn'; nmEl.textContent=nm(it); card.appendChild(nmEl);
+      if(!owned){
+        const btn=document.createElement('button'); btn.className='buy'+(S.coins<it.cost?' can-not':'');
+        btn.textContent=fmt(it.cost); btn.onclick=()=>buyHeirloom(it.id);
+        card.appendChild(btn);
+      } else {
+        const lbl=document.createElement('div'); lbl.className='buy owned'; lbl.style.marginTop='5px'; lbl.style.width='100%'; lbl.style.textAlign='center'; lbl.textContent=T('owned');
+        card.appendChild(lbl);
+      }
+      grid.appendChild(card);
+    });
+    body.appendChild(grid);
+  }
+}
+function buyUpgrade(id){
+  const u=UPGRADES.find(x=>x.id===id); const lvl=S[id];
+  if(lvl>=u.cap) return;
+  const cost=u.cost(lvl);
+  if(S.coins<cost){ toast(T('need')); sfx('error'); return; }
+  S.coins-=cost; S[id]++; refreshHud(); persist(true); sfx('buy'); renderModal();
+}
+function buyHeirloom(id){
+  if(S.heirlooms.includes(id)) return;
+  const it=HL(id);
+  if(S.coins<it.cost){ toast(T('need')); sfx('error'); return; }
+  S.coins-=it.cost; S.heirlooms.push(id); refreshHud(); persist(true); sfx('buy');
+  toast(T('newHeirloom')+' '+nm(it)); renderModal();
+}
+
+// ---------- Головоломка: раскладка уровня, drag, подсказка, рестарт ----------
+function startLevel(L){
+  S.level=L;
+  const n=countForLevel(L);
+  const shapes=pickShapes(n);
+  S.pieces = shapes.map(shape=>({shape,placed:false}));
+  S.moves=0; S.mistakes=0; S.hintsUsedFree=0; S.solved=false;
+  dragging=null; hintIdx=null; locked=false;
+  layoutLevel(); refreshHud(); persist(true);
+}
+function restart(){
+  if(locked || !S.pieces) return;
+  S.pieces.forEach(p=>p.placed=false);
+  S.moves=0; S.mistakes=0; S.hintsUsedFree=0; hintIdx=null; dragging=null;
+  layoutLevel(); refreshHud(); persist(); sfx('tap');
+}
+function findHintPiece(){
+  if(!S.pieces) return -1;
+  for(let i=0;i<S.pieces.length;i++) if(!S.pieces[i].placed) return i;
+  return -1;
+}
+function doHint(){
+  if(locked) return;
+  const idx=findHintPiece();
+  if(idx<0) return;
+  const use=()=>{ hintIdx=idx; hintUntil=performance.now()+2200; sfx('tap'); };
+  if(S.hintsUsedFree<freeHints()){ S.hintsUsedFree++; use(); refreshHud(); persist(); }
+  else showRewarded(()=>{ use(); maybeInterstitial(); });
+}
+function checkWin(){
+  if(!S.pieces || !S.pieces.every(p=>p.placed) || S.solved) return;
+  S.solved=true; locked=true;
+  const stars=computeStars();
+  const reward=Math.floor((8+S.level*2)*stars*heirloomMult());
+  S.coins+=reward; S.bestLevel=Math.max(S.bestLevel,S.level);
+  submitScore(S.bestLevel);
+  spawnWinFx();
+  toast(T('levelDone')+' '+'★'.repeat(stars)+' +'+reward);
+  sfx('buy'); persist(true); maybeInterstitial();
+  setTimeout(()=>{ startLevel(S.level+1); }, 1400);
+}
+function claimDaily(){
+  if(!dailyAvailable) return;
+  S.lastDaily=todayKey(); const amt=25+S.level*2; S.coins+=amt;
+  refreshHud(); persist(true); toast(T('dailyGift')+amt); sfx('buy');
+}
+function onGiftBtn(){
+  if(dailyAvailable){ claimDaily(); return; }
+  showRewarded(()=>{ const amt=18+S.level; S.coins+=amt; refreshHud(); persist(true); toast(T('adGift')+amt); sfx('buy'); maybeInterstitial(); });
+}
+
+// ---------- Canvas ----------
+const cv=$("cv"), ctx=cv.getContext("2d");
+let W=0,H=0,DPR=1,bgCan=null;
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function hexRgb(h){ h=h.replace('#',''); if(h.length===3) h=h.split('').map(c=>c+c).join('');
+  const n=parseInt(h,16); return [n>>16&255, n>>8&255, n&255]; }
+function shade(hex, amt){
+  const [r,g,b]=hexRgb(hex);
+  const f=v=>Math.max(0,Math.min(255,Math.round(amt>=0 ? v+(255-v)*amt : v*(1+amt))));
+  return 'rgb('+f(r)+','+f(g)+','+f(b)+')';
+}
+function rgba(hex, a){ const [r,g,b]=hexRgb(hex); return 'rgba('+r+','+g+','+b+','+a+')'; }
+function roundRectLocal(c,x,y,w,h,r){
+  c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath();
+}
+function rr(a,b){ return a+(b-a)*Math.random(); }
+function seededRand(seed){
+  let s=seed%2147483647; if(s<=0) s+=2147483646;
+  return function(){ s=s*16807%2147483647; return (s-1)/2147483646; };
+}
+
+let windowCx=0,windowCy=0,windowR=0, shelfY=0, beamY=0, rugTop=0, rugBottom=0;
+let dust=[], catX=0, catY=0, lanternX=0, lanternY=0, mothPh=0;
+function buildScenery(){
+  dust=[]; for(let i=0;i<16;i++) dust.push({x:rr(windowCx-windowR*0.7,windowCx+windowR*0.7), y:rr(windowCy,rugBottom), r:rr(1.1,2.8), sp:rr(5,13), ph:rr(0,6.28)});
+  catX=W*0.16; catY=rugBottom-Math.max(18,H*0.03);
+  lanternX=W*0.82; lanternY=beamY+Math.max(10,H*0.02);
+  mothPh=rr(0,6.28);
+}
+function buildBg(){
+  windowCx=W*0.5; windowCy=H*0.135; windowR=Math.min(W,H*1.6)*0.135;
+  beamY=H*0.05;
+  shelfY=H*0.315;
+  rugTop=H*0.40; rugBottom=H*0.76;
+  bgCan=document.createElement('canvas'); bgCan.width=Math.max(1,W*DPR); bgCan.height=Math.max(1,H*DPR);
+  const g=bgCan.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+  // тёплая стена чердака
+  const wall=g.createLinearGradient(0,0,0,shelfY);
+  wall.addColorStop(0,'#F6E2B8'); wall.addColorStop(0.55,'#EAC98A'); wall.addColorStop(1,'#DBAE6E');
+  g.fillStyle=wall; g.fillRect(0,0,W,shelfY);
+  // деревянные балки
+  g.fillStyle='#8B6A4A';
+  g.fillRect(0,beamY,W,Math.max(9,H*0.016));
+  g.fillStyle='rgba(0,0,0,.15)'; g.fillRect(0,beamY+Math.max(9,H*0.016),W,4);
+  for(let i=0;i<3;i++){ g.fillStyle='#6B4A32'; g.fillRect(W*(0.12+i*0.38), beamY, W*0.035, Math.max(9,H*0.016)); }
+  // круглое слуховое окно с тёплым солнцем
+  g.save();
+  g.beginPath(); g.arc(windowCx,windowCy,windowR,0,6.283); g.closePath(); g.clip();
+  const wsky=g.createRadialGradient(windowCx,windowCy,windowR*0.05,windowCx,windowCy,windowR*1.3);
+  wsky.addColorStop(0,'#FFF3D2'); wsky.addColorStop(0.5,'#FFD98A'); wsky.addColorStop(1,'#E8A45C');
+  g.fillStyle=wsky; g.fillRect(windowCx-windowR,windowCy-windowR,windowR*2,windowR*2);
+  const sunG=g.createRadialGradient(windowCx,windowCy,0,windowCx,windowCy,windowR*0.55);
+  sunG.addColorStop(0,'#FFFBEF'); sunG.addColorStop(1,'rgba(255,251,239,0)');
+  g.fillStyle=sunG; g.beginPath(); g.arc(windowCx,windowCy,windowR*0.55,0,6.283); g.fill();
+  g.fillStyle='#FFF6D8'; g.beginPath(); g.arc(windowCx,windowCy,windowR*0.24,0,6.283); g.fill();
+  g.restore();
+  g.lineWidth=Math.max(7,windowR*0.17); g.strokeStyle='#6B4A32';
+  g.beginPath(); g.arc(windowCx,windowCy,windowR,0,6.283); g.stroke();
+  g.lineWidth=2.4; g.strokeStyle='rgba(255,255,255,.18)';
+  g.beginPath(); g.arc(windowCx,windowCy,windowR-2,0,6.283); g.stroke();
+  // деревянная полка (места для вещей)
+  g.fillStyle='#6B4A32'; g.fillRect(0, shelfY, W, Math.max(11,H*0.02));
+  g.fillStyle='rgba(0,0,0,.2)'; g.fillRect(0, shelfY+Math.max(11,H*0.02), W, 5);
+  for(let i=0;i<4;i++){ g.fillStyle='#5A3E28'; g.fillRect(W*(0.1+i*0.27), shelfY, W*0.028, Math.max(11,H*0.02)); }
+  // пол/ковёр чердака
+  const floor=g.createLinearGradient(0,shelfY,0,H);
+  floor.addColorStop(0,'#C68F55'); floor.addColorStop(1,'#A6763F');
+  g.fillStyle=floor; g.fillRect(0,shelfY+Math.max(11,H*0.02),W,H-shelfY);
+  g.strokeStyle='rgba(0,0,0,.1)'; g.lineWidth=2;
+  for(let y=shelfY+30;y<H;y+=30){ g.beginPath(); g.moveTo(0,y); g.lineTo(W,y+1.5); g.stroke(); }
+  // круглый плетёный коврик
+  const rugCx=W*0.5, rugCy=(rugTop+rugBottom)/2, rugRx=Math.min(W*0.42,(rugBottom-rugTop)*1.05), rugRy=(rugBottom-rugTop)*0.52;
+  for(let i=3;i>=0;i--){
+    g.fillStyle= i%2===0? '#D9637A':'#E8B84B';
+    g.globalAlpha=0.55;
+    g.beginPath(); g.ellipse(rugCx,rugCy,rugRx*(0.55+i*0.15),rugRy*(0.55+i*0.15),0,0,6.283); g.fill();
+  }
+  g.globalAlpha=1;
+  // картонные коробки в углу
+  g.fillStyle='#B98A54'; g.strokeStyle='#6B4A32'; g.lineWidth=2.2;
+  g.beginPath(); roundRectLocal(g, W*0.83, rugBottom-H*0.09, W*0.13, H*0.09, 3); g.fill(); g.stroke();
+  g.beginPath(); roundRectLocal(g, W*0.86, rugBottom-H*0.14, W*0.09, H*0.06, 3); g.fill(); g.stroke();
+  g.strokeStyle='rgba(0,0,0,.15)'; g.beginPath(); g.moveTo(W*0.83,rugBottom-H*0.045); g.lineTo(W*0.96,rugBottom-H*0.045); g.stroke();
+  // паутина в углу у балки
+  g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=1.1;
+  const wx=W*0.06, wy=beamY+Math.max(9,H*0.016)+6, wr=Math.min(W,H)*0.055;
+  for(let a=0;a<6;a++){ const ang=a/6*Math.PI/2; g.beginPath(); g.moveTo(wx,wy); g.lineTo(wx+Math.cos(ang)*wr,wy+Math.sin(ang)*wr); g.stroke(); }
+  for(let r2=wr*0.35;r2<wr;r2+=wr*0.32){ g.beginPath(); g.arc(wx,wy,r2,0,Math.PI/2); g.stroke(); }
+}
+function drawBackground(){ if(bgCan) ctx.drawImage(bgCan,0,0,W,H); }
+
+// ---------- Живой мир: пылинки, кот, фонарь, мотылёк ----------
+function drawDust(t,dt){
+  ctx.save();
+  dust.forEach(d=>{
+    d.y-=d.sp*dt; if(d.y<windowCy-windowR){ d.y=rugTop; d.x=rr(windowCx-windowR*0.7,windowCx+windowR*0.7); }
+    const a=0.28+0.22*Math.sin(t*2+d.ph);
+    ctx.fillStyle='rgba(255,230,170,'+Math.max(0,a).toFixed(3)+')';
+    ctx.beginPath(); ctx.arc(d.x+Math.sin(t*0.6+d.ph)*10, d.y, d.r, 0, 6.283); ctx.fill();
+  });
+  ctx.restore();
+}
+function drawCat(t){
+  const breathe=1+Math.sin(t*1.1)*0.03;
+  ctx.save(); ctx.translate(catX,catY);
+  // плед
+  ctx.fillStyle='#C9863E'; ctx.strokeStyle='#4A3728'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(0,10,34,12,0,0,6.283); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle='rgba(255,255,255,.3)'; ctx.lineWidth=1.4;
+  for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(-24+i*10,4); ctx.lineTo(-18+i*10,16); ctx.stroke(); }
+  // тело кота — свернувшийся клубок
+  ctx.save(); ctx.scale(breathe,breathe);
+  ctx.fillStyle='#8B7A6A'; ctx.strokeStyle='#4A3728'; ctx.lineWidth=2.2;
+  ctx.beginPath(); ctx.ellipse(-2,-4,20,14,0.15,0,6.283); ctx.fill(); ctx.stroke();
+  const grad=ctx.createRadialGradient(-8,-10,2,-2,-4,22);
+  grad.addColorStop(0,'rgba(255,255,255,.28)'); grad.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=grad; ctx.beginPath(); ctx.ellipse(-2,-4,20,14,0.15,0,6.283); ctx.fill();
+  // голова
+  ctx.fillStyle='#8B7A6A'; ctx.beginPath(); ctx.ellipse(14,-10,10,9,0,0,6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(9,-17); ctx.lineTo(13,-24); ctx.lineTo(16,-16); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(19,-17); ctx.lineTo(23,-23); ctx.lineTo(23,-14); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(232,168,168,.5)'; ctx.beginPath(); ctx.moveTo(10,-16); ctx.lineTo(13,-21); ctx.lineTo(15,-15.5); ctx.closePath(); ctx.fill();
+  // закрытые глаза (спит) + хвост
+  ctx.strokeStyle='#4A3728'; ctx.lineWidth=1.6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(10,-10); ctx.quadraticCurveTo(12,-8,14,-10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(16,-10); ctx.quadraticCurveTo(18,-8,20,-10); ctx.stroke();
+  ctx.strokeStyle='#8B7A6A'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(-20,-2); ctx.quadraticCurveTo(-30,-14,-16,-18); ctx.stroke();
+  ctx.strokeStyle='#4A3728'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-20,-2); ctx.quadraticCurveTo(-30,-14,-16,-18); ctx.stroke();
+  ctx.restore();
+  // Zzz
+  const cyc=(t*0.4)%3;
+  if(cyc<2.2){
+    const p=cyc/2.2, zy=-30-p*22, za=1-p;
+    ctx.globalAlpha=Math.max(0,za);
+    ctx.fillStyle='#FFF6E4'; ctx.strokeStyle='#4A3728'; ctx.lineWidth=1.6; ctx.font='900 '+(11+p*5)+'px Nunito, sans-serif';
+    ctx.strokeText('Z',22,zy); ctx.fillText('Z',22,zy);
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
+function drawLantern(t){
+  const sway=Math.sin(t*0.9)*6;
+  ctx.save(); ctx.translate(lanternX,lanternY);
+  ctx.strokeStyle='#4A3728'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(sway,26); ctx.stroke();
+  ctx.save(); ctx.translate(sway,26); ctx.rotate(sway*0.01);
+  ctx.fillStyle='#E8B84B'; ctx.strokeStyle='#4A3728'; ctx.lineWidth=2;
+  ctx.beginPath(); roundRectLocal(ctx,-9,0,18,16,5); ctx.fill(); ctx.stroke();
+  const glow=ctx.createRadialGradient(0,8,1,0,8,20);
+  glow.addColorStop(0,'rgba(255,240,180,.55)'); glow.addColorStop(1,'rgba(255,240,180,0)');
+  ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(0,8,20,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.35)'; ctx.fillRect(-6,3,3,10);
+  ctx.restore(); ctx.restore();
+}
+function drawMoth(t){
+  const ang=t*0.5+mothPh, r=windowR*0.85;
+  const x=windowCx+Math.cos(ang)*r*0.9+Math.sin(ang*2.3)*10, y=windowCy+windowR*0.6+Math.sin(ang*1.3)*14;
+  const flap=Math.sin(t*14)*0.5+0.5;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(Math.sin(ang)*0.3);
+  ctx.fillStyle='rgba(74,55,40,.55)';
+  ctx.beginPath(); ctx.ellipse(-3,0,5,2.4+flap*1.6,0.3,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(3,0,5,2.4+flap*1.6,-0.3,0,6.283); ctx.fill();
+  ctx.fillStyle='#3A2A1C'; ctx.beginPath(); ctx.ellipse(0,0,1.6,3.2,0,0,6.283); ctx.fill();
+  ctx.restore();
+}
+
+// ---------- Реликвии на полке (коллекция) ----------
+function drawShelfDecor(){
+  // Реликвии выставлены на балке по бокам от слухового окна — отдельно от
+  // полки с пустыми местами головоломки (та занята под пазл-слоты).
+  const n=S.heirlooms.length;
+  if(!n) return;
+  const y = beamY + Math.max(9,H*0.016) + Math.max(16,H*0.026);
+  const leftX0 = Math.max(56, W*0.11), leftX1 = windowCx-windowR-14;
+  const rightX0 = windowCx+windowR+14, rightX1 = W-16;
+  const leftW = Math.max(0, leftX1-leftX0), rightW = Math.max(0, rightX1-rightX0);
+  const totalW = leftW+rightW || 1;
+  const leftCount = Math.max(0, Math.min(n, Math.round(n*leftW/totalW)));
+  const rightCount = n-leftCount;
+  const scale = Math.max(0.42, Math.min(0.78, (totalW/n)/48));
+  let li=0, ri=0;
+  S.heirlooms.forEach(id=>{
+    if(li<leftCount){
+      const slot=leftW/Math.max(1,leftCount);
+      drawPiece(ctx, id, leftX0+slot*(li+0.5), y, scale, 'solid'); li++;
+    } else {
+      const slot=rightW/Math.max(1,rightCount);
+      drawPiece(ctx, id, rightX0+slot*(ri+0.5), y, scale, 'solid'); ri++;
+    }
+  });
+}
+
+// ---------- Вещи-пазлы: универсальная отрисовка (mode: 'solid' | 'slot') ----------
+function drawPiece(g,shape,cx,cy,scale,mode){
+  g.save(); g.translate(cx,cy); g.scale(scale,scale);
+  g.lineJoin='round'; g.lineCap='round'; g.setLineDash([]);
+  const ink='#4A3728';
+  const slot = mode==='slot';
+  const t=performance.now()/1000;
+  const setStroke=(w)=>{ if(slot){ g.strokeStyle=rgba(ink,.62); g.lineWidth=(w||2.2)+0.4; g.setLineDash([4,3]); } else { g.strokeStyle=ink; g.lineWidth=w||2.2; g.setLineDash([]); } };
+  const setFill=(hex)=>{ g.fillStyle = slot? rgba(ink,.07) : hex; };
+
+  if(shape==='book'){
+    setFill('#7C5CD1'); setStroke();
+    g.beginPath(); roundRectLocal(g,-13,-10,26,20,3);
+    if(!slot){ const grad=g.createLinearGradient(-13,-10,13,10); grad.addColorStop(0,shade('#7C5CD1',.25)); grad.addColorStop(1,shade('#7C5CD1',-.15)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    if(!slot){
+      g.strokeStyle='rgba(255,255,255,.4)'; g.lineWidth=1.4; g.setLineDash([]);
+      for(let i=-6;i<=6;i+=4){ g.beginPath(); g.moveTo(i,-7); g.lineTo(i,7); g.stroke(); }
+      g.fillStyle='#E8B84B'; g.fillRect(9,-10,3,15);
+      g.fillStyle='rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(-6,-6,5,3,0.4,0,6.283); g.fill();
+    }
+  } else if(shape==='cup'){
+    setFill('#8B6A4A'); setStroke();
+    g.beginPath(); g.ellipse(0,10,15,4,0,0,6.283); g.fill(); g.stroke();
+    setFill('#E8637E');
+    g.beginPath(); g.moveTo(-9,-6); g.lineTo(9,-6); g.lineTo(7,7); g.quadraticCurveTo(0,10,-7,7); g.closePath();
+    if(!slot){ const grad=g.createLinearGradient(0,-6,0,8); grad.addColorStop(0,shade('#E8637E',.28)); grad.addColorStop(1,shade('#E8637E',-.12)); g.fillStyle=grad; }
+    g.fill(); setStroke(); g.stroke();
+    if(!slot){
+      g.strokeStyle=shade('#E8637E',-.1); g.lineWidth=2.4; g.setLineDash([]);
+      g.beginPath(); g.arc(11,0,4.5,-1.2,1.6); g.stroke();
+      g.strokeStyle=ink; g.lineWidth=1.8; g.beginPath(); g.arc(11,0,4.5,-1.2,1.6); g.stroke();
+      g.fillStyle='#FFF6E4'; [[-3,-1],[2,2],[-1,4]].forEach(p=>{ g.beginPath(); g.arc(p[0],p[1],1.1,0,6.283); g.fill(); });
+      g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(-8,-5.6); g.lineTo(6,-5.6); g.stroke();
+    }
+  } else if(shape==='thimble'){
+    setFill('#C97A3D'); setStroke();
+    g.beginPath(); g.moveTo(-9,8); g.quadraticCurveTo(-10,-9,0,-11); g.quadraticCurveTo(10,-9,9,8); g.closePath();
+    if(!slot){ const grad=g.createLinearGradient(-9,-11,9,8); grad.addColorStop(0,shade('#C97A3D',.3)); grad.addColorStop(1,shade('#C97A3D',-.2)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0,8,9,2.4,0,0,6.283); if(!slot){ g.fillStyle=shade('#C97A3D',-.25); } g.fill(); setStroke(); g.stroke();
+    if(!slot){
+      g.fillStyle='rgba(255,255,255,.35)';
+      for(let ry=-8;ry<=4;ry+=4) for(let rx=-6;rx<=6;rx+=4){ if(Math.hypot(rx,ry+2)<8.5){ g.beginPath(); g.arc(rx,ry,0.7,0,6.283); g.fill(); } }
+      g.fillStyle='rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-3,-6,3,4,0.3,0,6.283); g.fill();
+    }
+  } else if(shape==='spool'){
+    setFill('#8B6A4A'); setStroke();
+    g.beginPath(); roundRectLocal(g,-4,-11,8,22,2); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0,-11,10,3.4,0,0,6.283); g.fill(); g.stroke();
+    g.beginPath(); g.ellipse(0,11,10,3.4,0,0,6.283); g.fill(); g.stroke();
+    if(!slot){
+      const grad=g.createLinearGradient(-9,0,9,0); grad.addColorStop(0,shade('#4FA0D8',-.1)); grad.addColorStop(.5,shade('#4FA0D8',.32)); grad.addColorStop(1,shade('#4FA0D8',-.1));
+      g.fillStyle=grad; g.beginPath(); roundRectLocal(g,-9,-9,18,18,2); g.fill();
+      g.strokeStyle='rgba(58,36,64,.35)'; g.lineWidth=1.2; g.setLineDash([]);
+      for(let y=-7;y<=7;y+=3){ g.beginPath(); g.moveTo(-9,y); g.lineTo(9,y); g.stroke(); }
+      g.strokeStyle=ink; g.lineWidth=2; g.beginPath(); roundRectLocal(g,-9,-9,18,18,2); g.stroke();
+      g.strokeStyle='#4FA0D8'; g.lineWidth=1.6; g.beginPath(); g.moveTo(7,9); g.quadraticCurveTo(14,14,10,20); g.stroke();
+    } else { g.beginPath(); roundRectLocal(g,-9,-9,18,18,2); g.stroke(); }
+  } else if(shape==='frame'){
+    setFill('#8B6A4A'); setStroke();
+    g.beginPath(); roundRectLocal(g,-12,-14,24,26,3);
+    if(!slot){ const grad=g.createLinearGradient(-12,-14,12,12); grad.addColorStop(0,shade('#8B6A4A',.25)); grad.addColorStop(1,shade('#8B6A4A',-.15)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    setFill('#F5EBC8'); g.beginPath(); roundRectLocal(g,-8,-10,16,18,1.5); g.fill(); if(!slot){ g.strokeStyle=ink; g.lineWidth=1.4; g.setLineDash([]); g.stroke(); }
+    if(!slot){
+      g.fillStyle='#E0A45C'; g.beginPath(); g.arc(4,-5,2.2,0,6.283); g.fill();
+      g.strokeStyle='#8FBE8A'; g.lineWidth=2; g.beginPath(); g.moveTo(-7,4); g.lineTo(-2,-1); g.lineTo(2,2); g.lineTo(7,-3); g.stroke();
+      g.fillStyle='#5A4230'; g.fillRect(-3,12,6,4);
+    }
+  } else if(shape==='watch'){
+    if(!slot){
+      g.strokeStyle=ink; g.lineWidth=2; g.beginPath(); g.moveTo(0,-14); g.quadraticCurveTo(6,-18,4,-22); g.stroke();
+      g.beginPath(); g.arc(0,-15,2.4,0,6.283); g.fillStyle='#E8B84B'; g.fill(); g.stroke();
+    }
+    setFill('#E8B84B'); setStroke();
+    g.beginPath(); g.arc(0,0,12,0,6.283);
+    if(!slot){ const grad=g.createRadialGradient(-4,-5,2,0,0,14); grad.addColorStop(0,shade('#E8B84B',.35)); grad.addColorStop(1,shade('#E8B84B',-.15)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    setFill('#FFF6E4'); g.beginPath(); g.arc(0,0,8.5,0,6.283); g.fill(); if(!slot){ g.strokeStyle=ink; g.lineWidth=1.4; g.setLineDash([]); g.stroke(); }
+    if(!slot){
+      g.strokeStyle=ink; g.lineWidth=1.6; g.lineCap='round';
+      const ang=t*0.6;
+      g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(ang)*5,Math.sin(ang)*5); g.stroke();
+      g.beginPath(); g.moveTo(0,0); g.lineTo(Math.cos(ang*0.3+1)*3.4,Math.sin(ang*0.3+1)*3.4); g.stroke();
+      g.fillStyle='rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(-4,-4,3,2,0.5,0,6.283); g.fill();
+    }
+  } else if(shape==='box'){
+    setFill('#5E7A48'); setStroke();
+    g.beginPath(); roundRectLocal(g,-13,-2,26,14,3);
+    if(!slot){ const grad=g.createLinearGradient(0,-2,0,12); grad.addColorStop(0,shade('#5E7A48',.25)); grad.addColorStop(1,shade('#5E7A48',-.2)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    setFill(shade('#5E7A48',.12));
+    g.beginPath(); g.moveTo(-13,-2); g.quadraticCurveTo(0,-11,13,-2); g.lineTo(13,1); g.quadraticCurveTo(0,-7,-13,1); g.closePath(); g.fill(); if(!slot) g.stroke();
+    if(!slot){
+      g.fillStyle='#E8B84B'; g.beginPath(); g.arc(11,5,2.6,0,6.283); g.fill(); g.stroke();
+      g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1.2; g.setLineDash([]);
+      for(let i=-9;i<=9;i+=6){ g.beginPath(); g.moveTo(i,2); g.lineTo(i,10); g.stroke(); }
+    }
+  } else if(shape==='jar'){
+    setFill('#8B6A4A'); setStroke();
+    g.beginPath(); roundRectLocal(g,-9,9,18,6,2); g.fill(); g.stroke();
+    setFill('rgba(191,227,240,.55)');
+    g.beginPath(); g.arc(0,-2,13,0,6.283);
+    if(!slot){ const grad=g.createRadialGradient(-4,-7,2,0,-2,15); grad.addColorStop(0,'rgba(255,255,255,.75)'); grad.addColorStop(1,'rgba(191,227,240,.4)'); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    if(!slot){
+      g.save(); g.beginPath(); g.arc(0,-2,12,0,6.283); g.clip();
+      g.fillStyle='#5E7A48'; g.beginPath(); g.moveTo(0,-10); g.lineTo(5,0); g.lineTo(-5,0); g.closePath(); g.fill();
+      g.fillStyle='#8B6A4A'; g.fillRect(-1.5,0,3,4);
+      g.fillStyle='#fff';
+      for(let i=0;i<6;i++){ const a=t*0.4+i*1.1, r2=3+((i*2)%9); g.beginPath(); g.arc(Math.sin(a)*r2,-2+Math.cos(a*0.7)*r2*0.8,0.9,0,6.283); g.fill(); }
+      g.restore();
+      g.strokeStyle='rgba(255,255,255,.5)'; g.lineWidth=1.6; g.beginPath(); g.ellipse(-4,-8,3,4,0.4,0,6.283); g.stroke();
+    }
+  } else if(shape==='doll'){
+    setFill('#E8A23D'); setStroke();
+    g.beginPath(); g.moveTo(-8,14); g.lineTo(8,14); g.lineTo(5,-1); g.lineTo(-5,-1); g.closePath();
+    if(!slot){ const grad=g.createLinearGradient(0,-1,0,14); grad.addColorStop(0,shade('#E8A23D',.25)); grad.addColorStop(1,shade('#E8A23D',-.15)); g.fillStyle=grad; }
+    g.fill(); g.stroke();
+    setFill('#F5EBC8'); g.beginPath(); g.arc(0,-8,7,0,6.283);
+    if(!slot){ const grad2=g.createRadialGradient(-2,-10,1,0,-8,8); grad2.addColorStop(0,shade('#F5EBC8',.2)); grad2.addColorStop(1,shade('#F5EBC8',-.1)); g.fillStyle=grad2; }
+    g.fill(); setStroke(); g.stroke();
+    if(!slot){
+      g.strokeStyle='#C97A3D'; g.lineWidth=1.8; g.lineCap='round'; g.setLineDash([]);
+      for(let i=-2;i<=2;i++){ g.beginPath(); g.moveTo(i*2.4,-14); g.quadraticCurveTo(i*3.4,-17,i*2.6+(i>=0?2:-2),-15.5); g.stroke(); }
+      g.strokeStyle=ink; g.lineWidth=1.4;
+      g.beginPath(); g.moveTo(-4,-8); g.lineTo(-2,-6); g.moveTo(-2,-8); g.lineTo(-4,-6); g.stroke();
+      g.beginPath(); g.moveTo(2,-8); g.lineTo(4,-6); g.moveTo(4,-8); g.lineTo(2,-6); g.stroke();
+      g.strokeStyle='#C43B4E'; g.lineWidth=1.6; g.beginPath(); g.arc(0,-4,2,0.2,2.9); g.stroke();
+      g.fillStyle='rgba(255,255,255,.3)'; g.beginPath(); g.ellipse(-3,-11,2,1.4,0.3,0,6.283); g.fill();
+    }
+  }
+  g.restore();
+}
+
+// ---------- Иконки апгрейдов (для магазина) ----------
+function drawUpgradeIcon(g,id,cx,cy){
+  g.save(); g.translate(cx,cy); g.strokeStyle='#4A3728'; g.lineWidth=2;
+  if(id==='gripUp'){ g.fillStyle='#E0A45C'; g.beginPath(); g.arc(-4,-2,7,0,6.283); g.fill(); g.stroke();
+    g.beginPath(); g.arc(6,4,5,0,6.283); g.fill(); g.stroke(); }
+  else if(id==='hintUp'){ g.fillStyle='#B49AD1'; g.beginPath(); g.arc(0,-2,10,0,6.283); g.fill(); g.stroke(); g.fillRect(-3,10,6,4); }
+  else { g.fillStyle='#8FBE8A'; g.beginPath(); g.arc(0,0,10,0,6.283); g.stroke();
+    g.beginPath(); g.moveTo(-4,0); g.lineTo(-1,4); g.lineTo(5,-5); g.stroke(); }
+  g.restore();
+}
+
+function resize(){ DPR=Math.min(devicePixelRatio||1,2); W=innerWidth; H=innerHeight;
+  cv.width=W*DPR; cv.height=H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+  buildBg(); buildScenery(); layoutLevel(); }
+addEventListener("resize",resize);
+
+// ---------- Раскладка вещей: полка (места) + ковёр (россыпь) ----------
+let pieceLayout=[];
+function layoutLevel(){
+  pieceLayout=[];
+  if(!S.pieces || !W) return;
+  const n=S.pieces.length;
+  const rows = n>6?2:1;
+  const perRow=Math.ceil(n/rows);
+  const slotR = Math.min(W,H)*(rows>1?0.05:0.056);
+  const rowH = slotR*2.5;
+  const slotTop = shelfY-Math.max(11,H*0.02)-6-(rows-1)*rowH;
+  for(let r=0;r<rows;r++){
+    const cnt = (r<rows-1)? perRow : n-perRow*(rows-1);
+    const gap=(W-40)/cnt;
+    for(let c=0;c<cnt;c++){
+      const idx=r*perRow+c;
+      if(idx>=n) continue;
+      pieceLayout[idx]={ shape:S.pieces[idx].shape, slotX:20+gap*(c+0.5), slotY:slotTop+r*rowH, r:slotR };
+    }
+  }
+  const cols=Math.ceil(Math.sqrt(n)), rowsR=Math.ceil(n/cols);
+  const rugX0=30, rugX1=W-30, rugY0=rugTop, rugY1=rugBottom-20;
+  const cellW=(rugX1-rugX0)/cols, cellH=(rugY1-rugY0)/rowsR;
+  for(let i=0;i<n;i++){
+    const p=pieceLayout[i]; if(!p) continue;
+    const cx=i%cols, cyi=Math.floor(i/cols);
+    const rnd=seededRand(S.level*97+i*13+7);
+    const jx=(rnd()-0.5)*cellW*0.55, jy=(rnd()-0.5)*cellH*0.5;
+    p.scatterX = rugX0+cellW*(cx+0.5)+jx;
+    p.scatterY = rugY0+cellH*(cyi+0.5)+jy;
+    const placed=S.pieces[i].placed;
+    p.x = placed? p.slotX : p.scatterX;
+    p.y = placed? p.slotY : p.scatterY;
+  }
+}
+
+function drawWorld(t,dt){
+  drawDust(t,dt);
+  drawCat(t);
+  drawLantern(t);
+  drawMoth(t);
+  drawShelfDecor();
+  if(!S.pieces) { updateFx(dt); drawFx(); return; }
+  // пустые места (нерасставленные)
+  for(let i=0;i<pieceLayout.length;i++){
+    if(S.pieces[i] && S.pieces[i].placed) continue;
+    const p=pieceLayout[i]; if(!p) continue;
+    const isHint = hintIdx===i && performance.now()<hintUntil;
+    if(isHint){ ctx.save(); ctx.shadowColor='rgba(143,190,138,.9)'; ctx.shadowBlur=16; }
+    drawPiece(ctx,p.shape,p.slotX,p.slotY,1,'slot');
+    if(isHint) ctx.restore();
+  }
+  // вещи (плейс + рассыпанные + перетаскиваемая)
+  for(let i=0;i<pieceLayout.length;i++){
+    const p=pieceLayout[i]; if(!p) continue;
+    const isDrag = dragging && dragging.idx===i;
+    const isHint = hintIdx===i && performance.now()<hintUntil;
+    if(isDrag||isHint){ ctx.save(); ctx.shadowColor= isDrag? 'rgba(224,164,92,.85)':'rgba(143,190,138,.9)'; ctx.shadowBlur=14; }
+    const sc = isDrag? 1.12 : 1;
+    drawPiece(ctx,p.shape,p.x,p.y,sc,'solid');
+    if(isDrag||isHint) ctx.restore();
+  }
+  updateFx(dt); drawFx();
+}
+
+// ---------- Частицы (успешная установка / победа) ----------
+let fx=[];
+function spawnPlaceFx(idx){
+  const p=pieceLayout[idx]; if(!p) return;
+  for(let i=0;i<9;i++) fx.push({x:p.slotX+rr(-6,6), y:p.slotY+rr(-6,6), vx:rr(-35,35), vy:rr(-75,-15), life:1, c:'#8FBE8A'});
+}
+function spawnWinFx(){
+  pieceLayout.forEach(p=>{ if(!p) return; for(let i=0;i<3;i++) fx.push({x:p.slotX, y:p.slotY, vx:rr(-20,20), vy:rr(-90,-40), life:1, c:'#E8B84B'}); });
+}
+function updateFx(dt){
+  for(let i=fx.length-1;i>=0;i--){ const p=fx[i]; p.x+=p.vx*dt; p.y+=p.vy*dt; p.vy+=140*dt; p.life-=dt*1.2; if(p.life<=0) fx.splice(i,1); }
+}
+function drawFx(){
+  fx.forEach(p=>{ ctx.globalAlpha=Math.max(0,p.life); ctx.fillStyle=p.c; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,6.283); ctx.fill(); });
+  ctx.globalAlpha=1;
+}
+
+// ---------- Drag: перетаскивание вещей на полку ----------
+let dragging=null, hintIdx=null, hintUntil=0, locked=false;
+function getPos(e){ const r=cv.getBoundingClientRect(); return { x:e.clientX-r.left, y:e.clientY-r.top }; }
+function hitPiece(pos){
+  for(let i=pieceLayout.length-1;i>=0;i--){
+    if(!S.pieces[i] || S.pieces[i].placed) continue;
+    const p=pieceLayout[i]; if(!p) continue;
+    const dx=pos.x-p.x, dy=pos.y-p.y;
+    if(dx*dx+dy*dy <= (p.r*1.3)*(p.r*1.3)) return i;
+  }
+  return -1;
+}
+function snapRadius(){ return Math.min(W,H)*0.06*(1+0.16*S.gripUp); }
+function attemptDrop(idx){
+  const p=pieceLayout[idx]; if(!p) return;
+  const dOwn=Math.hypot(p.x-p.slotX,p.y-p.slotY);
+  if(dOwn<=snapRadius()){ placePiece(idx); return; }
+  let hitWrong=false;
+  for(let j=0;j<pieceLayout.length;j++){
+    if(j===idx || !S.pieces[j] || S.pieces[j].placed) continue;
+    const q=pieceLayout[j]; if(!q) continue;
+    if(Math.hypot(p.x-q.slotX,p.y-q.slotY)<=snapRadius()){ hitWrong=true; break; }
+  }
+  if(hitWrong){ S.mistakes++; S.moves++; sfx('error'); toast(T('wrongSpot')); }
+  p.x=p.scatterX; p.y=p.scatterY;
+  refreshHud(); persist();
+}
+function placePiece(idx){
+  S.pieces[idx].placed=true; S.moves++;
+  const p=pieceLayout[idx]; p.x=p.slotX; p.y=p.slotY;
+  spawnPlaceFx(idx); sfx('coin');
+  refreshHud(); persist();
+  checkWin();
+}
+cv.addEventListener('pointerdown', e=>{
+  if(locked || !S.pieces) return;
+  const pos=getPos(e), i=hitPiece(pos);
+  if(i<0) return;
+  dragging={idx:i, dx:pos.x-pieceLayout[i].x, dy:pos.y-pieceLayout[i].y};
+  sfx('tap');
+  try{ cv.setPointerCapture(e.pointerId); }catch(err){}
+});
+cv.addEventListener('pointermove', e=>{
+  if(!dragging) return;
+  const pos=getPos(e), p=pieceLayout[dragging.idx]; if(!p) return;
+  p.x=pos.x-dragging.dx; p.y=pos.y-dragging.dy;
+});
+cv.addEventListener('pointerup', e=>{
+  if(!dragging) return;
+  const idx=dragging.idx; dragging=null;
+  attemptDrop(idx);
+});
+cv.addEventListener('pointercancel', ()=>{
+  if(!dragging) return;
+  const p=pieceLayout[dragging.idx]; dragging=null;
+  if(p){ p.x=p.scatterX; p.y=p.scatterY; }
+});
+
+// ---------- Тест-хуки ----------
+window.render_game_to_text = () => JSON.stringify({
+  coins:S.coins, level:S.level, lvl:S.level, moves:S.moves, mistakes:S.mistakes, solved:S.solved,
+  bestLevel:S.bestLevel, pieces:S.pieces, upCost:upCost()
+});
+window.advanceTime = ms => { clockOffset+=ms; refreshHud(); };
+window.__place = i => { if(!S.pieces||!S.pieces[i]||S.pieces[i].placed) return false; placePiece(i); return true; };
+window.__wrongDrop = () => { S.mistakes++; S.moves++; refreshHud(); persist(); };
+window.__hint = () => doHint();
+window.__restart = () => restart();
+window.__grantCoins = n => { S.coins+=n; refreshHud(); persist(true); };
+window.__winLevel = () => { if(!S.pieces) return; S.pieces.forEach((p,i)=>{ if(!p.placed) window.__place(i); }); };
+window.__dragTo = (i,x,y) => {
+  const p=pieceLayout[i]; if(!p||!S.pieces[i]||S.pieces[i].placed) return false;
+  p.x=x; p.y=y; attemptDrop(i); return true;
+};
+
+// ---------- Boot ----------
+let lastT=performance.now();
+function frame(now2){
+  const dt=Math.max(0,(now2-lastT)/1000); lastT=now2;
+  const t=now2/1000;
+  ctx.clearRect(0,0,W,H);
+  drawBackground();
+  drawWorld(t,dt);
+  requestAnimationFrame(frame);
+}
+function boot(raw){
+  if(booted) return; booted=true;
+  restore(raw);
+  document.documentElement.setAttribute('lang', S.lang||lang());
+  resize();
+  if(!S.pieces || !Array.isArray(S.pieces) || !S.pieces.length) startLevel(S.level||1);
+  else layoutLevel();
+  refreshHud();
+  $("restartBtn").onclick=restart;
+  $("hintBtn").onclick=doHint;
+  $("shopBtn").onclick=()=>openModal('shop');
+  $("collBtn").onclick=()=>openModal('coll');
+  $("giftBtn").onclick=onGiftBtn;
+  $("langBtn").onclick=toggleLang;
+  $("mClose").onclick=closeModal;
+  $("modal").addEventListener('click', e=>{ if(e.target.id==='modal') closeModal(); });
+  if(S.level===1 && S.moves===0 && !S.hintShown){
+    setTimeout(()=>{ if(!S.hintShown){ toast(T('hintTapHint')); S.hintShown=true; persist(true); } },2500);
+  }
+  startMusic();
+  requestAnimationFrame(frame);
+}
+(function initSDK(){
+  let localRaw=null; try{ localRaw=localStorage.getItem(SAVE_KEY); }catch(e){}
+  function start(){
+    if(window.YaGames && !window.__noSDK){
+      YaGames.init().then(sdk=>{
+        ysdk=sdk;
+        try{ sdk.features.LoadingAPI && sdk.features.LoadingAPI.ready(); }catch(e){}
+        const pReady = sdk.getPlayer({scopes:false}).then(p=>{player=p;return p.getData(["save"]);})
+          .then(d=>boot(d&&d.save?d.save:localRaw)).catch(()=>boot(localRaw));
+        try{ lb = sdk.leaderboards; }catch(e){}
+        return pReady;
+      }).catch(()=>boot(localRaw));
+      setTimeout(()=>boot(localRaw),4000);
+    } else boot(localRaw);
+  }
+  if(window.__noSDK || window.YaGames) start();
+  else window.__onSdkScriptDone = start;
+})();
+</script>
+</body>
+</html>
